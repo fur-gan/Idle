@@ -1,0 +1,18 @@
+export IDLE=$HOME/git/idle
+
+function toBuild {
+    cd $IDLE
+    mkdir build
+    cd build
+}
+
+function b {
+    toBuild
+    cmake ..
+    cmake --build .
+}
+
+function r {
+    toBuild
+    ./Idle.exe
+}
