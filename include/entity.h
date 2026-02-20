@@ -1,50 +1,42 @@
+#pragma once
+
 #include <raylib.h>
 #include <animation.h>
 #include <memory>
 #include <bar.h>
-
-struct Images
-{
-    Texture2D healthy;
-    Texture2D less_healthy;
-    Texture2D hurt;
-    Texture2D badly_hurt;
-};
+#include <string>
 
 struct Entity : Drawable
 {
-    std::unique_ptr<Bar> hpBar = std::make_unique<Bar>(
-        100,
-        100,
-        50,
-        200,
-        250,
-        50,
-        GREEN);
+    bool is_player;
 
-    std::unique_ptr<Bar> asBar = std::make_unique<Bar>(
-        1,
-        100,
-        50,
-        300,
-        250,
-        50,
-        BLUE);
+    std::vector<Texture2D> images{};
+    std::vector<std::unique_ptr<Animation>> animations{};
 
-    std::unique_ptr<Animation1D> charge_attack()
-    {
-        return std::make_unique<Animation1D>(asBar->current, asBar->maximum, 3000);
-    }
+    Entity *opponent;
+    int image_index = 0;
+    bool is_shown = true;
+    bool is_attacking = false;
+    std::unique_ptr<Bar> hp_bar;
+    std::unique_ptr<Bar> as_bar;
 
-    // std::unique_ptr<Animation1D> move_attack()
-    // {
-    //     return std::make_unique<Animation1D>(y, y, y - (isPlayer ? -50 : 50), 2000);
-    // }
+    Entity(bool player, std::string image_folder);
 
-    void draw() override
-    {
-        hpBar->draw();
-        asBar->draw();
-        // DrawTexture(getImage_(), x, y, WHITE);
-    }
+    void set_opponent(Entity *opp);
+
+    std::unique_ptr<Animation> charge_attack();
+
+    std::unique_ptr<Animation> move_attack();
+
+    std::unique_ptr<Animation> slash();
+
+    std::unique_ptr<Animation> attack();
+
+    std::unique_ptr<Animation> blink();
+
+    void draw() override;
+    
+    void update_image();
+
+    static unsigned random_number(unsigned range);
 };

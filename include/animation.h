@@ -1,52 +1,72 @@
 #pragma once
 
-#include <raylib.h>
-#include <vector>
+#include <functional>
 #include <memory>
+#include <vector>
+#include <raylib.h>
+#include <common.h>
+
+// Forward declaration to avoid circular dependency
+struct Entity;
 
 struct Animation
 {
     inline static std::vector<std::unique_ptr<Animation>> animations;
-    float durationMs;
+
+    float durationMs = 0.0f;
     float elapsed = 0.0f;
 
-    virtual ~Animation() = default;
+    std::function<std::unique_ptr<Animation>()> next = nullptr;
+
     virtual bool update(float dtMs) = 0;
 
-    static void animate(float dtMs)
-    {
-        for (size_t i = 0; i < animations.size();)
-        {
-            bool isDone = animations[i]->update(dtMs);
-            if (isDone)
-                animations.erase(animations.begin() + i);
-            else
-                ++i;
-        }
-    }
+    static void animate(float dtMs);
 };
+
+// ---------------------------------------------
+
+struct AnimationSlash : Animation
+{
+    Entity *entity;
+    float totalDurationMs;
+    float slashDurationMs;
+    float totalMs = 0.0f;
+    float slashMs = 0.0f;
+
+    AnimationSlash(Entity *e, float dMs);
+
+    bool update(float dtMs) override;
+};
+
+// ---------------------------------------------
+
+struct AnimationBlink : Animation
+{
+    Entity *entity;
+    float totalDurationMs;
+    float blinkDurationMs;
+    float totalMs = 0.0f;
+    float blinkMs = 0.0f;
+
+    AnimationBlink(Entity *e, float dMs);
+
+    bool update(float dtMs) override;
+};
+
+// ---------------------------------------------
 
 struct Animation1D : Animation
 {
-    float &value, start, end;
+    float &value;
+    float start;
+    float end;
 
-    Animation1D(float &s, float e, float d)
-        : value(s), start(s), end(e)
-    {
-        durationMs = d;
-    }
+    Animation1D(float &s, float e, float dMs);
 
-    bool update(float dtMs) override
-    {
-        elapsed += dtMs;
-        float t = elapsed / durationMs;
-        if (t > 1.0f)
-            t = 1.0f;
-        value = start + (end - start) * t;
-
-        return elapsed >= durationMs;
-    }
+    bool update(float dtMs) override;
 };
+
+// ---------------------------------------------
 
 struct Animation2D : Animation
 {
@@ -54,23 +74,21 @@ struct Animation2D : Animation
     Vector2 start;
     Vector2 end;
 
-    Animation2D(Vector2 &v, Vector2 e, float d)
-        : value(v), start(v), end(e)
-    {
-        durationMs = d;
-    }
+    Animation2D(Vector2 &v, Vector2 e, float dMs);
 
-    bool update(float dtMs) override
-    {
-        elapsed += dtMs;
-        float t = elapsed / durationMs;
-        if (t > 1.0f)
-            t = 1.0f;
+    bool update(float dtMs) override;
+};
 
-        value = {
-            start.x + (end.x - start.x) * t,
-            start.y + (end.y - start.y) * t};
+struct AnimationText : Animation
+{
+    float value;
+    float start;
+    float end;
+    const char *text;
+    Direction direction;
+    int text_width;
 
-        return t >= 1.0f;
-    }
+    AnimationText(const char *t, Direction dir, float dMs);
+
+    bool update(float dtMs) override;
 };
